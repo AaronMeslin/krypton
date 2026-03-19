@@ -240,6 +240,41 @@ impl Tensor {
         })
     }
 
+    // ── Matrix multiplication ─────────────────────────────────────
+
+    /// Matrix multiplication. A=[M,K] × B=[K,N] → C=[M,N].
+    ///
+    /// Both tensors must be 2D. Inner dimensions must match.
+    /// Non-contiguous inputs are automatically copied to contiguous layout.
+    pub fn matmul(&self, other: &Tensor) -> Result<Tensor, ShapeError> {
+        if self.ndim() != 2 || other.ndim() != 2 {
+            return Err(ShapeError::MatmulShape {
+                a_shape: self.shape.clone(),
+                b_shape: other.shape.clone(),
+            });
+        }
+        let m = self.shape[0];
+        let k = self.shape[1];
+        let k2 = other.shape[0];
+        let n = other.shape[1];
+
+        if k != k2 {
+            return Err(ShapeError::MatmulShape {
+                a_shape: self.shape.clone(),
+                b_shape: other.shape.clone(),
+            });
+        }
+
+        // Ensure contiguous layout for kernel
+        let a = if self.is_contiguous() { self.clone() } else { self.to_contiguous() };
+        let b = if other.is_contiguous() { other.clone() } else { other.to_contiguous() };
+
+        let mut c_data = vec![0.0f32; m * n];
+        crate::matmul::matmul_dispatch(a.as_slice(), b.as_slice(), &mut c_data, m, n, k);
+
+        Ok(Tensor::new(vec![m, n], c_data))
+    }
+
     // ── Internal helpers ──────────────────────────────────────────
 
     #[inline]

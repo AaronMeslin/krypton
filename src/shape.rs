@@ -25,6 +25,11 @@ pub enum ShapeError {
         axis: usize,
         ndim: usize,
     },
+    /// Matmul shape mismatch.
+    MatmulShape {
+        a_shape: Vec<usize>,
+        b_shape: Vec<usize>,
+    },
 }
 
 impl fmt::Debug for ShapeError {
@@ -47,6 +52,9 @@ impl fmt::Debug for ShapeError {
             }
             ShapeError::InvalidAxis { axis, ndim } => {
                 write!(f, "axis {} out of bounds for tensor with {} dimensions", axis, ndim)
+            }
+            ShapeError::MatmulShape { a_shape, b_shape } => {
+                write!(f, "matmul shape mismatch: {:?} and {:?}", a_shape, b_shape)
             }
         }
     }

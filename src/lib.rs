@@ -6,6 +6,7 @@
 pub mod shape;
 pub mod tensor;
 pub mod ops;
+pub mod matmul;
 mod display;
 
 // Re-export primary types at crate root for ergonomic usage.
