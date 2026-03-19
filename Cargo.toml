@@ -1,0 +1,9 @@
+[package]
+name = "krypton"
+version = "0.1.0"
+edition = "2021"
+description = "A tensor computation engine with automatic differentiation, built from scratch"
+
+[dependencies]
+
+[dev-dependencies]
