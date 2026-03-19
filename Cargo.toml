@@ -7,3 +7,10 @@ description = "A tensor computation engine with automatic differentiation, built
 [dependencies]
 
 [dev-dependencies]
+cblas = "0.4"
+blas-src = { version = "0.10", features = ["openblas"] }
+openblas-src = { version = "0.10", features = ["cblas", "system"] }
+
+[[bench]]
+name = "matmul_bench"
+harness = false
