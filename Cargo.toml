@@ -5,6 +5,16 @@ edition = "2021"
 description = "A tensor computation engine with automatic differentiation, built from scratch"
 
 [dependencies]
+rayon = { version = "1.10", optional = true }
+libc = { version = "0.2", optional = true }
+mnist = { version = "0.6", optional = true, features = ["download"] }
+rand = "0.8"
+
+[features]
+default = []
+parallel = ["rayon"]
+pinned = ["parallel", "libc"]
+mnist = ["dep:mnist"]
 
 [dev-dependencies]
 cblas = "0.4"
@@ -14,3 +24,11 @@ openblas-src = { version = "0.10", features = ["cblas", "system"] }
 [[bench]]
 name = "matmul_bench"
 harness = false
+
+[[bin]]
+name = "mnist_train"
+required-features = ["mnist", "parallel"]
+
+[[bin]]
+name = "matmul_gflops"
+required-features = ["parallel"]

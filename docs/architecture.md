@@ -45,4 +45,14 @@ Constructors panic on bad input (`Tensor::new` with wrong data length is always 
 
 **`offset` instead of sub-slicing.** Sub-slicing `Vec` would need `Rc<Vec<f32>>` or unsafe. Offset keeps ownership simple — each tensor owns its `Vec` — while still enabling free views.
 
-**Flat module layout.** Five files in `src/`, no nesting. Everything is one import away. Appropriate for this project size.
+**Flat module layout.** Six files in `src/`, no nesting. Everything is one import away. Appropriate for this project size.
+
+## Autograd
+
+Define-by-run: the computation graph is built as ops execute. `Var` wraps `Tensor` and tracks inputs plus a backward closure. `backward()` topologically sorts the graph and propagates gradients in reverse order. Gradient accumulation handles multi-use nodes (e.g. `x * x`).
+
+Ops with gradients: add, mul, matmul, relu, softmax, cross_entropy_loss. Broadcast add/mul use `reduce_sum_to_shape` for correct gradient reduction.
+
+## Matmul kernels
+
+Progression: naive → tiled (L1) → tiled_l2 (L2 blocking) → SIMD (NEON/AVX2) → SIMD+parallel (rayon). L1 tile 64×64 (~48KB); L2 tile 256×256 for outer blocking. See [benchmarks](benchmarks.md).

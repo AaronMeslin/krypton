@@ -1,0 +1,4 @@
+# For scripts/benchmark_vs_pytorch.py
+torch>=2.0
+torchvision>=0.15
+numpy>=1.20

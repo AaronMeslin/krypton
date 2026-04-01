@@ -71,6 +71,23 @@ t.to_vec() -> Vec<f32>
 t.to_contiguous() -> Tensor    // materializes contiguous copy if needed
 ```
 
+## Autograd (Var)
+
+```rust
+Var::new(Tensor) -> Var
+v.data() -> Ref<Tensor>
+v.grad() -> Option<Tensor>
+v.backward() -> Result<(), ShapeError>
+v.backward_with_grad(&Tensor) -> Result<(), ShapeError>
+
+v.add(&Var) -> Result<Var, ShapeError>
+v.mul(&Var) -> Result<Var, ShapeError>
+v.matmul(&Var) -> Result<Var, ShapeError>
+v.relu() -> Var
+v.softmax() -> Result<Var, ShapeError>
+v.cross_entropy_loss(&[usize]) -> Result<Var, ShapeError>
+```
+
 ## Errors
 
 ```rust

@@ -86,6 +86,18 @@ impl Tensor {
         self.scale(-1.0)
     }
 
+    /// Element-wise exp.
+    pub fn exp(&self) -> Tensor {
+        let data: Vec<f32> = self.iter().map(f32::exp).collect();
+        Tensor::new(self.shape().to_vec(), data)
+    }
+
+    /// Element-wise natural log.
+    pub fn log(&self) -> Tensor {
+        let data: Vec<f32> = self.iter().map(|x| x.ln()).collect();
+        Tensor::new(self.shape().to_vec(), data)
+    }
+
     // ── Reductions ────────────────────────────────────────────────
 
     /// Sum all elements, returning a scalar tensor.
@@ -151,6 +163,32 @@ impl Tensor {
     pub fn mean_all(&self) -> Tensor {
         let total: f32 = self.iter().sum();
         Tensor::scalar(total / self.numel() as f32)
+    }
+
+    /// Sum over dimensions to match target shape (for broadcast gradient).
+    ///
+    /// Reduces over axes where self has size > 1 and target has size 1.
+    /// Leading dims of self (when ndim > target.ndim) are summed away.
+    pub fn reduce_sum_to_shape(&self, target: &[usize]) -> Result<Tensor, ShapeError> {
+        let mut t = self.clone();
+
+        // Sum over leading dimensions (self has extra dims)
+        while t.ndim() > target.len() {
+            t = t.sum_axis(0, false)?;
+        }
+
+        if t.ndim() != target.len() {
+            return Err(ShapeError::IncompatibleBroadcast(t.shape().to_vec(), target.to_vec()));
+        }
+
+        // Sum over axes where target has 1 and self has > 1 (broadcast gradient)
+        for (i, &t_dim) in target.iter().enumerate() {
+            if t_dim == 1 && t.shape()[i] > 1 {
+                t = t.sum_axis(i, true)?;
+            }
+        }
+
+        Ok(t)
     }
 
     // ── Structural ops ────────────────────────────────────────────
@@ -270,7 +308,7 @@ impl Tensor {
         let b = if other.is_contiguous() { other.clone() } else { other.to_contiguous() };
 
         let mut c_data = vec![0.0f32; m * n];
-        crate::matmul::matmul_dispatch(a.as_slice(), b.as_slice(), &mut c_data, m, n, k);
+        crate::matmul::matmul_run(a.as_slice(), b.as_slice(), &mut c_data, m, n, k);
 
         Ok(Tensor::new(vec![m, n], c_data))
     }
